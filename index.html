@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bloom Boom! — Spin, Fuse &amp; Defend the Patio</title>
+  <!-- Optional Web Portal SDK Slots (Uncomment only for target portal build):
+       CrazyGames v3: <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+       Poki v2:       <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script> -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- TITLE OVERLAY (FRAMED TO SHOWCASE FULL KEY ART!) -->
+  <section id="title-overlay">
+    <div class="title-header-bar">
+      <span class="studio-chip">CLOCK &amp; COMET STUDIO</span>
+      <button id="btn-lang-title" class="toy-btn icon" type="button">EN</button>
+    </div>
+    <div class="title-logo-wrap">
+      <h1 class="game-logo">BLOOM BOOM!</h1>
+      <p id="title-tagline" class="game-tagline">SPIN · FUSE · DEFEND THE PATIO!</p>
+    </div>
+    <div class="title-dock">
+      <button id="btn-play" class="toy-btn primary play-cta" type="button">PLAY NOW</button>
+      <div id="title-guide" class="title-guide">
+        Drag or A / D to spin · SPACE to Bark-Parry · Drag matching allies together to FUSE!
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP HUD -->
+  <header id="hud-top" class="hidden">
+    <div class="hud-group">
+      <div id="hud-wave" class="hud-pill">WAVE 1/8</div>
+      <div class="hud-pill">
+        <span>❤️</span>
+        <div class="hp-track"><div id="hud-hp-fill"></div></div>
+        <span id="hud-hp-text">100/100</span>
+      </div>
+      <div class="hud-pill gold-pill">
+        <span>🪙</span>
+        <span id="hud-gold">16</span>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button id="btn-almanac" class="toy-btn gold" type="button">📖 Fusions (0/6)</button>
+      <button id="btn-speed" class="toy-btn icon" type="button">1x</button>
+      <button id="btn-mute" class="toy-btn icon" type="button">🔊</button>
+      <button id="btn-lang-hud" class="toy-btn icon" type="button">EN</button>
+      <button id="btn-pause" class="toy-btn icon" type="button">⏸</button>
+    </div>
+  </header>
+
+  <!-- DEDICATED BOSS HEALTH BAR -->
+  <div id="boss-bar" class="hidden">
+    <div class="boss-head">
+      <span id="boss-name">DON ORUGON · MEGA-MOWER MECH</span>
+      <span id="boss-phase">PHASE 1</span>
+    </div>
+    <div class="boss-track"><div id="boss-hp-fill"></div></div>
+  </div>
+
+  <!-- CONTEXTUAL ONE-LINE TIP & TOAST -->
+  <div id="tip-pill" class="hidden">Spin Bulbo!</div>
+  <div id="toast-msg"></div>
+
+  <!-- BARK-PARRY BUTTON -->
+  <div id="parry-wrap" class="hidden">
+    <button id="btn-parry" class="ready" type="button">
+      <span id="parry-label">PARRY</span>
+      <span id="parry-sub">SPACE</span>
+      <div class="parry-cd-bar"><div id="parry-cd-fill"></div></div>
+    </button>
+  </div>
+
+  <!-- PATIO SHOP & CROSS-SPECIES FUSION DRAWER -->
+  <section id="shop-panel" class="hidden">
+    <div class="shop-header">
+      <h2 id="shop-title">PATIO DRAFT &amp; FUSE</h2>
+      <span id="shop-sub">Place on empty socket — or drag onto glowing ally to FUSE!</span>
+    </div>
+    <div id="shop-fuse-banner" class="hidden"></div>
+    <div id="shop-cards"></div>
+    <div class="shop-actions">
+      <div class="shop-actions-left">
+        <button id="btn-reroll" class="toy-btn" type="button">Reroll (6G)</button>
+        <button id="btn-heal" class="toy-btn" type="button">Water Bulbo (14G)</button>
+        <button id="btn-unlock-slot" class="toy-btn gold" type="button">New Socket</button>
+      </div>
+      <button id="btn-next-wave" class="toy-btn primary" type="button">START WAVE 2 ▶</button>
+    </div>
+    <div id="recycle-zone">♻️ Drag ally here to recycle (+60% Gold)</div>
+  </section>
+
+  <!-- FUSION ALMANAC MODAL -->
+  <div id="almanac-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="almanac-title">CROSS-SPECIES FUSION BOOK</h2>
+        <button id="btn-close-almanac" class="toy-btn icon" type="button">✕</button>
+      </div>
+      <p id="almanac-sub" class="modal-sub">Drag any listed pair onto the same ring socket during the shop!</p>
+      <div id="almanac-list"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL (INCLUDES LIVE VALIDATION METRICS) -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="pause-title">PAUSED</h2>
+      </div>
+      <div id="pause-metrics"></div>
+      <div class="modal-actions">
+        <button id="btn-resume" class="toy-btn primary" type="button">RESUME</button>
+        <button id="btn-restart-pause" class="toy-btn fire" type="button">RESTART RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY / GAMEOVER MODAL -->
+  <div id="end-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="end-title">PATIO SAVED!</h2>
+      <p id="end-sub" class="modal-sub"></p>
+      <div id="end-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-end-primary" class="toy-btn primary" type="button">PLAY ENDLESS MODE</button>
+        <button id="btn-end-secondary" class="toy-btn gold" type="button">NEW RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
